@@ -1,0 +1,877 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+  :root {
+    --bg: #050508;
+    --surface: #0d0d14;
+    --surface2: #13131e;
+    --border: #1e1e2e;
+    --accent1: #ff3c6e;
+    --accent2: #7b5ea7;
+    --accent3: #00d4aa;
+    --accent4: #f59e0b;
+    --text: #e8e8f0;
+    --muted: #5a5a7a;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 40px;
+  }
+
+  /* HEADER */
+  .hero {
+    background: linear-gradient(135deg, #0d0014 0%, #050508 50%, #001a14 100%);
+    padding: 28px 20px 20px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(255,60,110,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ff3c6e, #7b5ea7, #00d4aa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+  }
+  .hero-sub { font-size: 0.75rem; color: var(--muted); font-family: var(--mono); }
+
+  /* NAV TABS */
+  .nav {
+    display: flex;
+    gap: 4px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: wrap;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .ntab {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-family: var(--sans);
+    white-space: nowrap;
+    transition: all .2s;
+    letter-spacing: 0.3px;
+  }
+  .ntab:hover { border-color: var(--accent1); color: var(--accent1); }
+  .ntab.on { background: var(--accent1); border-color: var(--accent1); color: #fff; }
+
+  /* SECTIONS */
+  .sec { display: none; padding: 16px; }
+  .sec.on { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* BADGES */
+  .badge {
+    font-size: 0.6rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+  .b-red { background: rgba(255,60,110,0.15); color: var(--accent1); border: 1px solid rgba(255,60,110,0.3); }
+  .b-purple { background: rgba(123,94,167,0.15); color: #a78bfa; border: 1px solid rgba(123,94,167,0.3); }
+  .b-green { background: rgba(0,212,170,0.1); color: var(--accent3); border: 1px solid rgba(0,212,170,0.3); }
+  .b-amber { background: rgba(245,158,11,0.1); color: var(--accent4); border: 1px solid rgba(245,158,11,0.3); }
+  .b-blue { background: rgba(59,130,246,0.1); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+
+  /* SECTION LABEL */
+  .slbl {
+    font-size: 0.62rem;
+    font-weight: 700;
+    font-family: var(--mono);
+    color: var(--accent1);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+    margin-top: 16px;
+  }
+
+  /* PROMPT BOX */
+  .pbox {
+    background: #080810;
+    border: 1px solid #1e1e35;
+    border-left: 3px solid var(--accent1);
+    border-radius: 0 10px 10px 0;
+    padding: 14px;
+    margin: 8px 0;
+    font-size: 0.73rem;
+    font-family: var(--mono);
+    color: #c8c8e8;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .pbox.green { border-left-color: var(--accent3); }
+  .pbox.amber { border-left-color: var(--accent4); }
+  .pbox.purple { border-left-color: #a78bfa; }
+  .pbox.blue { border-left-color: #60a5fa; }
+
+  /* STRUCTURE FORMULA */
+  .formula {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+    align-items: center;
+  }
+  .fblock {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.68rem;
+    font-family: var(--mono);
+    font-weight: 600;
+  }
+  .fblock.r { border-color: rgba(255,60,110,0.4); color: var(--accent1); }
+  .fblock.g { border-color: rgba(0,212,170,0.4); color: var(--accent3); }
+  .fblock.a { border-color: rgba(245,158,11,0.4); color: var(--accent4); }
+  .fblock.p { border-color: rgba(167,139,250,0.4); color: #a78bfa; }
+  .fblock.b { border-color: rgba(96,165,250,0.4); color: #60a5fa; }
+  .fblock.w { border-color: var(--border); color: var(--muted); }
+  .fplus { color: var(--muted); font-size: 0.8rem; }
+
+  /* TOOL CHIPS */
+  .tools-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+  .tool-chip {
+    font-size: 0.63rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-family: var(--mono);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .tool-chip.active { background: rgba(0,212,170,0.1); border-color: rgba(0,212,170,0.4); color: var(--accent3); }
+
+  /* GRID 2 */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .g2-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .g2-title { font-size: 0.78rem; font-weight: 800; margin-bottom: 4px; }
+  .g2-desc { font-size: 0.68rem; color: var(--muted); line-height: 1.4; }
+  .g2-tag { font-size: 0.6rem; font-family: var(--mono); margin-top: 5px; }
+
+  /* STEP */
+  .step { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+  .snum {
+    min-width: 30px; height: 30px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+  .scont h3 { font-size: 0.82rem; font-weight: 800; margin-bottom: 3px; }
+  .scont p { font-size: 0.71rem; color: var(--muted); line-height: 1.5; }
+  .scont ul { padding-left: 14px; margin-top: 5px; }
+  .scont ul li { font-size: 0.7rem; color: #9ca3af; margin-bottom: 3px; }
+
+  /* TIP BOX */
+  .tip {
+    background: rgba(0,212,170,0.06);
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 0.73rem;
+    color: #6ee7b7;
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+  .warn {
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 0.73rem;
+    color: var(--accent4);
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+
+  /* TOOL GUIDE CARD */
+  .tool-guide {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .tg-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;
+  }
+  .tg-name { font-size: 0.9rem; font-weight: 800; }
+  .tg-type { font-size: 0.62rem; font-family: var(--mono); color: var(--muted); margin-top: 2px; }
+  .tg-setting { font-size: 0.68rem; color: var(--muted); margin-bottom: 3px; }
+  .tg-setting span { color: var(--accent3); font-weight: 700; font-family: var(--mono); }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  /* CASE HEADER */
+  .case-header {
+    background: linear-gradient(135deg, rgba(255,60,110,0.08), rgba(123,94,167,0.08));
+    border: 1px solid rgba(255,60,110,0.2);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .case-title { font-size: 1rem; font-weight: 800; margin-bottom: 4px; }
+  .case-desc { font-size: 0.72rem; color: var(--muted); line-height: 1.5; }
+
+  /* COMPARISON ROW */
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .cmp-bad { background: rgba(255,60,110,0.06); border: 1px solid rgba(255,60,110,0.2); border-radius: 8px; padding: 10px; }
+  .cmp-good { background: rgba(0,212,170,0.06); border: 1px solid rgba(0,212,170,0.2); border-radius: 8px; padding: 10px; }
+  .cmp-label { font-size: 0.6rem; font-weight: 800; font-family: var(--mono); margin-bottom: 5px; }
+  .cmp-text { font-size: 0.69rem; color: #9ca3af; line-height: 1.4; font-family: var(--mono); }
+
+  /* KEYWORD TAGS */
+  .kw-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .kw { font-size: 0.62rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px; font-family: var(--mono); color: #a78bfa; }
+  .kw.red { color: var(--accent1); border-color: rgba(255,60,110,0.3); }
+  .kw.green { color: var(--accent3); border-color: rgba(0,212,170,0.3); }
+  .kw.amber { color: var(--accent4); border-color: rgba(245,158,11,0.3); }
+
+  /* NEVER USE */
+  .never { background: rgba(255,60,110,0.06); border: 1px solid rgba(255,60,110,0.2); border-radius: 8px; padding: 10px; margin-top: 8px; }
+  .never-title { font-size: 0.65rem; font-weight: 800; color: var(--accent1); margin-bottom: 6px; font-family: var(--mono); }
+  .never-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ntag { font-size: 0.6rem; background: rgba(255,60,110,0.1); border: 1px solid rgba(255,60,110,0.2); border-radius: 4px; padding: 2px 6px; color: #fca5a5; font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-title">📚 ALIF'S PERFECT PROMPT BIBLE</div>
+  <div class="hero-sub">UGC · AI REALISM · PRODUCT · IMG + VIDEO · ALL TOOLS</div>
+</div>
+
+<div class="nav">
+  <div class="ntab on" onclick="show('structure',this)">🏗️ Structures</div>
+  <div class="ntab" onclick="show('ugc',this)">🎥 UGC</div>
+  <div class="ntab" onclick="show('realism',this)">👤 AI Realism</div>
+  <div class="ntab" onclick="show('product',this)">📦 Product</div>
+  <div class="ntab" onclick="show('keywords',this)">🔑 Keywords</div>
+  <div class="ntab" onclick="show('tools',this)">🛠️ Tool Guide</div>
+</div>
+
+<!-- ===== STRUCTURES ===== -->
+<div id="structure" class="sec on">
+
+  <div class="card">
+    <div class="card-title">🏗️ Universal Prompt Architecture <span class="badge b-red">MASTER THIS FIRST</span></div>
+    <p style="font-size:.73rem;color:var(--muted);margin-bottom:12px">Every great prompt follows the same DNA. Learn this structure once — apply it to all cases and all tools.</p>
+
+    <div class="slbl">📸 IMAGE PROMPT DNA</div>
+    <div class="formula">
+      <div class="fblock r">QUALITY TAG</div><div class="fplus">+</div>
+      <div class="fblock g">SUBJECT</div><div class="fplus">+</div>
+      <div class="fblock a">ACTION/POSE</div><div class="fplus">+</div>
+      <div class="fblock p">ENVIRONMENT</div><div class="fplus">+</div>
+      <div class="fblock b">LIGHTING</div><div class="fplus">+</div>
+      <div class="fblock r">CAMERA/LENS</div><div class="fplus">+</div>
+      <div class="fblock g">MOOD</div><div class="fplus">+</div>
+      <div class="fblock a">RENDER TAG</div>
+    </div>
+
+    <div class="slbl">🎬 VIDEO PROMPT DNA</div>
+    <div class="formula">
+      <div class="fblock r">CAMERA MOVE</div><div class="fplus">+</div>
+      <div class="fblock g">SUBJECT ACTION</div><div class="fplus">+</div>
+      <div class="fblock a">ENVIRONMENT CHANGE</div><div class="fplus">+</div>
+      <div class="fblock p">PHYSICS/DETAIL</div><div class="fplus">+</div>
+      <div class="fblock b">MOOD/STYLE</div><div class="fplus">+</div>
+      <div class="fblock r">DURATION</div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="card-title" style="margin-bottom:8px">⚡ The 3 Cases — How Structure Changes</div>
+
+    <div class="g2">
+      <div class="g2-item" style="border-color:rgba(255,60,110,0.3)">
+        <div class="g2-title" style="color:var(--accent1)">🎥 UGC</div>
+        <div class="g2-desc">Emphasis on: HUMAN authenticity, casual imperfections, handheld feel, natural environment, real-person vibe</div>
+        <div class="g2-tag" style="color:var(--muted)">Priority: Authenticity > Perfection</div>
+      </div>
+      <div class="g2-item" style="border-color:rgba(0,212,170,0.3)">
+        <div class="g2-title" style="color:var(--accent3)">👤 AI Realism</div>
+        <div class="g2-desc">Emphasis on: skin micro-detail, subsurface scattering, imperfections, macro lens specs, no retouching</div>
+        <div class="g2-tag" style="color:var(--muted)">Priority: Skin detail > Everything</div>
+      </div>
+      <div class="g2-item" style="border-color:rgba(245,158,11,0.3)">
+        <div class="g2-title" style="color:var(--accent4)">📦 Product</div>
+        <div class="g2-desc">Emphasis on: studio lighting, surface reflection, material texture, commercial photography, clean background</div>
+        <div class="g2-tag" style="color:var(--muted)">Priority: Product clarity > Mood</div>
+      </div>
+      <div class="g2-item" style="border-color:rgba(96,165,250,0.3)">
+        <div class="g2-title" style="color:#60a5fa">🎬 Video Motion</div>
+        <div class="g2-desc">Emphasis on: camera direction, physics realism, duration, transition type, no sudden cuts</div>
+        <div class="g2-tag" style="color:var(--muted)">Priority: Motion smoothness > Detail</div>
+      </div>
+    </div>
+
+    <div class="tip">💡 <strong>Golden Rule:</strong> Prompt length matters differently per tool. Flux = long + technical. Kling = medium + motion-specific. Dreamina = natural language. Nano Banana = conversational. Runway = cinematic terms. Always match prompt style to tool personality!</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">❌ Bad vs ✅ Good — The Real Difference</div>
+    <div class="slbl">CASE: AI REALISM PORTRAIT</div>
+    <div class="cmp">
+      <div class="cmp-bad"><div class="cmp-label" style="color:var(--accent1)">❌ BAD PROMPT</div><div class="cmp-text">"realistic portrait of a woman, photorealistic, 8K"</div></div>
+      <div class="cmp-good"><div class="cmp-label" style="color:var(--accent3)">✅ GOOD PROMPT</div><div class="cmp-text">"A 26yo Indonesian woman, natural skin with visible pores, subtle freckles, shot on Sony A7IV 85mm f/1.4, golden hour side light, subsurface scattering, no retouching, 8K RAW"</div></div>
+    </div>
+    <div class="slbl">CASE: PRODUCT SHOT</div>
+    <div class="cmp">
+      <div class="cmp-bad"><div class="cmp-label" style="color:var(--accent1)">❌ BAD PROMPT</div><div class="cmp-text">"perfume bottle photo, beautiful, studio"</div></div>
+      <div class="cmp-good"><div class="cmp-label" style="color:var(--accent3)">✅ GOOD PROMPT</div><div class="cmp-text">"Matte black glass perfume bottle, wet dark marble surface, single key light upper-left, strong specular highlight, water droplets, volumetric fog, Canon R5 100mm macro f/2.8, commercial product photography, 8K"</div></div>
+    </div>
+    <div class="slbl">CASE: UGC VIDEO</div>
+    <div class="cmp">
+      <div class="cmp-bad"><div class="cmp-label" style="color:var(--accent1)">❌ BAD PROMPT</div><div class="cmp-text">"person reviewing product, natural video"</div></div>
+      <div class="cmp-good"><div class="cmp-label" style="color:var(--accent3)">✅ GOOD PROMPT</div><div class="cmp-text">"Handheld shaky selfie-style, young woman in cozy bedroom, morning light, slightly messy hair, holding product casually, natural blink, authentic imperfect framing, iPhone front camera style, warm skin tone, 9:16"</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== UGC ===== -->
+<div id="ugc" class="sec">
+  <div class="case-header">
+    <div class="case-title">🎥 UGC — User Generated Content Style</div>
+    <div class="case-desc">UGC = konten yang terlihat dibuat oleh orang nyata, bukan brand. Imperfect, authentic, relatable. Brand bayar mahal untuk ini karena engagement-nya jauh lebih tinggi dari iklan profesional.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📸 UGC IMAGE PROMPT STRUCTURE</div>
+    <div class="formula">
+      <div class="fblock r">DEVICE STYLE</div><div class="fplus">+</div>
+      <div class="fblock g">REAL PERSON</div><div class="fplus">+</div>
+      <div class="fblock a">CASUAL ACTION</div><div class="fplus">+</div>
+      <div class="fblock p">REAL ENVIRONMENT</div><div class="fplus">+</div>
+      <div class="fblock b">NATURAL LIGHT</div><div class="fplus">+</div>
+      <div class="fblock r">IMPERFECTIONS</div><div class="fplus">+</div>
+      <div class="fblock g">AUTHENTIC TAGS</div>
+    </div>
+
+    <div class="slbl">✅ UGC IMAGE PROMPT — Skincare Review</div>
+    <div class="pbox">Shot on iPhone 14 Pro front camera, young Indonesian woman 24 years old, warm natural skin, sitting on bedroom floor in morning, holding white skincare serum bottle casually toward camera, slightly messy hair, wearing oversized cotton t-shirt, soft diffused morning window light from left, slightly overexposed background, natural no-makeup look, candid authentic expression, slight motion blur on hand, realistic skin texture, photorealistic, no retouching, no filter, 9:16 vertical format</div>
+
+    <div class="slbl">✅ UGC IMAGE PROMPT — Food/Drink</div>
+    <div class="pbox">Casual overhead handheld shot, wooden cafe table with iced matcha latte and open laptop, young woman's hand reaching for the glass, natural daylight from window, slight shadow, warm Indonesian skin tone, casual aesthetic, authentically imperfect composition, shot on iPhone candid style, photorealistic, natural, no filter</div>
+
+    <div class="slbl">✅ UGC IMAGE PROMPT — Outfit/Fashion</div>
+    <div class="pbox">Bathroom mirror selfie, young Indonesian woman 22yo, wearing casual streetwear outfit, natural bathroom lighting with slight overexposure, phone slightly tilted, authentic candid expression, realistic skin with natural pores, messy background, real-life setting, shot on iPhone 15 Pro, photorealistic, no retouching, vertical 9:16</div>
+
+    <div class="tools-row">
+      <span class="tool-chip active">Flux.2 Pro</span>
+      <span class="tool-chip active">Nano Banana Pro</span>
+      <span class="tool-chip active">Leonardo Phoenix</span>
+      <span class="tool-chip active">Dreamina Seedream</span>
+      <span class="tool-chip">Midjourney v7</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎬 UGC VIDEO PROMPT STRUCTURE</div>
+    <div class="formula">
+      <div class="fblock r">HANDHELD STYLE</div><div class="fplus">+</div>
+      <div class="fblock g">PERSON ACTION</div><div class="fplus">+</div>
+      <div class="fblock a">NATURAL REACTION</div><div class="fplus">+</div>
+      <div class="fblock p">ENVIRONMENT DETAIL</div><div class="fplus">+</div>
+      <div class="fblock b">AUTHENTIC PHYSICS</div><div class="fplus">+</div>
+      <div class="fblock r">DURATION + RATIO</div>
+    </div>
+
+    <div class="slbl">✅ UGC VIDEO PROMPT — Product Unboxing (Kling AI)</div>
+    <div class="pbox green">Handheld shaky selfie-style video, young woman slowly turns product toward camera smiling, natural blink, slight hand tremor from holding phone, morning window light flickering slightly, hair falls naturally, authentic excited expression, casual bedroom setting visible in background, realistic skin micro-movement, no sudden jump cuts, smooth natural motion, 5 seconds, 9:16 vertical</div>
+
+    <div class="slbl">✅ UGC VIDEO PROMPT — Testimonial Style (Seedance 2.0)</div>
+    <div class="pbox amber">Casual handheld front camera, person talking and gesturing naturally, head slightly bobbing, genuine smile forming, background slightly blurred and moving from hand movement, natural blink rhythm, warm indoor lighting, authentic conversational energy, realistic motion, 6 seconds</div>
+
+    <div class="slbl">✅ UGC VIDEO PROMPT — Lifestyle B-roll (Runway Gen-4.5)</div>
+    <div class="pbox purple">Slow handheld tracking shot following subject walking in Jakarta street market, slight camera bounce matching walking rhythm, golden afternoon sun creating rim light, busy colorful background blurred, authentic street atmosphere, cinematic but raw, 4 seconds</div>
+
+    <div class="tools-row">
+      <span class="tool-chip active">Kling 3.0</span>
+      <span class="tool-chip active">Seedance 2.0</span>
+      <span class="tool-chip active">Runway Gen-4.5</span>
+      <span class="tool-chip">Hailuo</span>
+      <span class="tool-chip">Pika 2.5</span>
+    </div>
+
+    <div class="tip">🎯 <strong>UGC Secret Keywords:</strong> "handheld shaky", "authentic", "candid", "no filter", "slightly overexposed", "casual", "imperfect framing", "iPhone camera style", "natural blink" — these words tell AI to AVOID the polished look.</div>
+  </div>
+</div>
+
+<!-- ===== AI REALISM ===== -->
+<div id="realism" class="sec">
+  <div class="case-header" style="background:linear-gradient(135deg, rgba(0,212,170,0.08), rgba(123,94,167,0.08)); border-color:rgba(0,212,170,0.3)">
+    <div class="case-title">👤 AI REALISM — Hyper-Realistic Human</div>
+    <div class="case-desc">The hardest skill. The highest paid. Skin pores, peach fuzz, eye wetness, natural imperfections — make AI disappear completely. Think Marcel Grau level.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📸 AI REALISM IMAGE STRUCTURE</div>
+    <div class="formula">
+      <div class="fblock g">IMPERFECTION TAG</div><div class="fplus">+</div>
+      <div class="fblock r">SUBJECT + ETHNICITY</div><div class="fplus">+</div>
+      <div class="fblock a">SKIN DETAIL</div><div class="fplus">+</div>
+      <div class="fblock p">MICRO DETAILS</div><div class="fplus">+</div>
+      <div class="fblock b">NATURAL LIGHTING</div><div class="fplus">+</div>
+      <div class="fblock r">MACRO CAMERA SPECS</div><div class="fplus">+</div>
+      <div class="fblock g">NO-RETOUCH TAGS</div>
+    </div>
+
+    <div class="slbl">✅ FULL FACE PORTRAIT — Flux.2 Pro / Leonardo</div>
+    <div class="pbox">A 27 year old Indonesian man, sharp natural jawline, warm medium brown skin, natural skin texture with visible pores, subtle acne marks, light stubble, slight asymmetry in features, wearing dark navy cotton t-shirt, standing near large window in modern apartment, soft golden hour sunlight from left creating warm rim light on cheekbone, slight catchlight in eyes, natural eye moisture, shot on Sony A7IV 85mm f/1.4, shallow depth of field f/1.4, bokeh city background, subsurface scattering on skin, photorealistic, no retouching, no filter, no airbrushing, authentic, 8K RAW photo</div>
+
+    <div class="slbl">✅ EXTREME MACRO — Lips (Marcel Grau Style) — Flux / Nano Banana</div>
+    <div class="pbox">Extreme macro close-up of natural human lips, ultra-fine lip line texture, individual skin cells visible at corners of mouth, subtle natural dryness on lip surface, faint peach fuzz on upper lip, slightly parted, natural pink-beige color, no lipstick no gloss, soft diffused daylight from slight angle, shot on Canon MP-E 65mm macro f/2.8, perfect micro-sharp focus, subsurface scattering, photorealistic, no retouching, authentic skin, 8K RAW</div>
+
+    <div class="slbl">✅ EXTREME MACRO — Eye Detail — Flux / Nano Banana Pro</div>
+    <div class="pbox">Extreme macro close-up of single human eye, dark brown iris with complex fiber pattern visible, natural pupil with perfect roundness, individual eyelashes in sharp detail including fine baby lashes, natural eye moisture creating slight sheen, subtle redness at inner corner, faint skin texture around eye including pores and fine lines, soft natural window light, shot on Canon 100mm macro f/2.8, ultra sharp, subsurface scattering, photorealistic, 8K RAW, no retouching</div>
+
+    <div class="slbl">✅ CAR SELFIE STYLE (Viral Style) — Nano Banana / Flux</div>
+    <div class="pbox">Young Indonesian woman taking selfie inside car, slight low angle looking up toward camera, overexposed bright daylight through windshield behind her, wearing puffer jacket, long dark wavy hair with natural fly-aways, natural skin with real pores and slight oil shine, pouty natural lip expression, authentic candid feel, shot on iPhone front camera style, slight lens distortion from selfie angle, photorealistic, no filter, no retouching, 9:16 vertical</div>
+
+    <div class="tools-row">
+      <span class="tool-chip active">Flux.2 Pro</span>
+      <span class="tool-chip active">Nano Banana Pro</span>
+      <span class="tool-chip active">Flux.1 Dev (free)</span>
+      <span class="tool-chip">Midjourney v7</span>
+      <span class="tool-chip">Leonardo Phoenix</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎬 AI REALISM VIDEO STRUCTURE</div>
+    <div class="formula">
+      <div class="fblock g">SLOW CINEMATIC MOVE</div><div class="fplus">+</div>
+      <div class="fblock r">MICRO BODY MOTION</div><div class="fplus">+</div>
+      <div class="fblock a">SKIN PHYSICS</div><div class="fplus">+</div>
+      <div class="fblock p">LIGHT BEHAVIOR</div><div class="fplus">+</div>
+      <div class="fblock b">NO SUDDEN CUTS</div><div class="fplus">+</div>
+      <div class="fblock r">DURATION</div>
+    </div>
+
+    <div class="slbl">✅ REALISM PORTRAIT VIDEO — Kling 3.0</div>
+    <div class="pbox green">Slow cinematic push-in toward face, subject subtly turns head 15 degrees to face camera, single natural eyelid blink, chest rising and falling with slow breath, golden sunlight from window gently flickering on skin creating dynamic micro-shadows, fine hair strands moving from subtle air movement, realistic skin micro-movement and muscle tension, bokeh background particles drifting slowly, anamorphic lens blur on frame edges, hyper-realistic, no sudden movement, smooth dolly forward, 5 seconds, 9:16</div>
+
+    <div class="slbl">✅ REALISM PORTRAIT VIDEO — Seedance 2.0</div>
+    <div class="pbox amber">Person slowly looks up from downward gaze to directly face camera, natural blinking, slight smile forming at corner of lips, hair gently swaying from soft breeze, warm window light shifting slightly across face, smooth motion, authentic human feel, cinematic, 4 seconds, 9:16 vertical</div>
+
+    <div class="slbl">✅ MACRO ANIMATION — Eye/Skin — Runway Gen-4.5</div>
+    <div class="pbox purple">Extreme slow macro zoom-in toward eye, pupil dilating slightly, iris pattern becoming more detailed, individual eyelashes sharpening, natural eye moisture shimmering in soft light, micro muscle movement around eye socket, breathing creates subtle skin movement, film grain, ultra detailed, 4 seconds</div>
+
+    <div class="tools-row">
+      <span class="tool-chip active">Kling 3.0</span>
+      <span class="tool-chip active">Seedance 2.0</span>
+      <span class="tool-chip active">Runway Gen-4.5</span>
+      <span class="tool-chip">Veo 3.1</span>
+      <span class="tool-chip">Hailuo 2.3</span>
+    </div>
+
+    <div class="warn">⚠️ <strong>Realism Killer Words — NEVER USE:</strong> cartoon · anime · illustration · painting · CGI · 3D render · digital art · smooth skin · perfect · flawless · airbrushed · plastic skin</div>
+  </div>
+</div>
+
+<!-- ===== PRODUCT ===== -->
+<div id="product" class="sec">
+  <div class="case-header" style="background:linear-gradient(135deg, rgba(245,158,11,0.08), rgba(255,60,110,0.08)); border-color:rgba(245,158,11,0.3)">
+    <div class="case-title">📦 PRODUCT — Commercial Photography Style</div>
+    <div class="case-desc">AI product photography can replace a $2000 photoshoot. Perfect for UMKM, brand, e-commerce. The goal: product is sharp, beautiful, and tells a story.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📸 PRODUCT IMAGE STRUCTURE</div>
+    <div class="formula">
+      <div class="fblock a">PRODUCT DESCRIPTION</div><div class="fplus">+</div>
+      <div class="fblock r">SURFACE/CONTEXT</div><div class="fplus">+</div>
+      <div class="fblock g">STUDIO LIGHTING</div><div class="fplus">+</div>
+      <div class="fblock p">PROPS/ELEMENTS</div><div class="fplus">+</div>
+      <div class="fblock b">CAMERA SPECS</div><div class="fplus">+</div>
+      <div class="fblock r">COMMERCIAL TAGS</div>
+    </div>
+
+    <div class="slbl">✅ SKINCARE / BEAUTY PRODUCT — Flux / Nano Banana</div>
+    <div class="pbox">Luxury white frosted glass serum bottle with minimalist gold label, placed on wet black marble surface with water droplets scattered around, dramatic single key light from upper left creating strong specular highlight on bottle, soft fill light from right, volumetric god rays in dark background, water splash frozen in air beside bottle, shallow depth of field with bokeh background, shot on Canon EOS R5 100mm macro f/2.8, commercial product photography, hyperrealistic, ultra sharp bottle details, 8K</div>
+
+    <div class="slbl">✅ FOOD & BEVERAGE — Ideogram / Leonardo / Flux</div>
+    <div class="pbox green">Cold brew coffee in clear glass bottle with handwritten label reading "ORIGIN COFFEE", placed on rustic dark wood surface, coffee beans scattered naturally around bottle, condensation droplets on glass exterior, moody warm cafe background blurred, steam rising subtly from top, single overhead key light with warm color temperature, food photography, shot on Sony A7IV 85mm f/1.8, commercial, photorealistic, 8K ultra detailed</div>
+
+    <div class="slbl">✅ FASHION / APPAREL — Nano Banana / Flux / Leonardo</div>
+    <div class="pbox amber">Flat lay product photography, premium white cotton oversized t-shirt with subtle embroidered logo at chest, folded neatly on light oak wooden surface, small green plant and coffee cup as props in corner, overhead shot, soft diffused natural daylight, clean minimal composition, commercial apparel photography, shot from directly above, photorealistic, ultra sharp fabric texture, 8K, 1:1 square format</div>
+
+    <div class="slbl">✅ TECH / ELECTRONICS — Flux / Nano Banana Pro</div>
+    <div class="pbox purple">Premium wireless earbuds in open matte black charging case, floating on dark gradient background, dramatic studio lighting with blue-tinted rim light from right, product reflection on glossy dark surface below, subtle product shadow, tech product photography style, shot on Canon R5 with tilt-shift lens, ultra sharp product detail, metallic surface reflection, commercial electronics photography, 8K</div>
+
+    <div class="tools-row">
+      <span class="tool-chip active">Nano Banana Pro</span>
+      <span class="tool-chip active">Flux.2 Pro</span>
+      <span class="tool-chip active">Ideogram 3.0</span>
+      <span class="tool-chip active">Leonardo AlbedoBase</span>
+      <span class="tool-chip">Midjourney v7</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎬 PRODUCT VIDEO STRUCTURE</div>
+    <div class="formula">
+      <div class="fblock a">REVEAL MOTION</div><div class="fplus">+</div>
+      <div class="fblock r">PRODUCT PHYSICS</div><div class="fplus">+</div>
+      <div class="fblock g">LIGHT DRAMA</div><div class="fplus">+</div>
+      <div class="fblock p">VFX ELEMENT</div><div class="fplus">+</div>
+      <div class="fblock b">CAMERA MOVE</div><div class="fplus">+</div>
+      <div class="fblock r">DURATION</div>
+    </div>
+
+    <div class="slbl">✅ PRODUCT REVEAL VFX — Kling 3.0 + Pika 2.5</div>
+    <div class="pbox green">Product bottle dramatically rises from darkness at center frame, swirling liquid mercury orbiting around bottle base, explosive burst of golden light particles radiating outward at peak reveal, slow motion 120fps style, droplets of liquid frozen mid-air catching light, volumetric god rays from above, dark atmospheric background, bottle rotating slowly 15 degrees, cinematic product reveal, ultra sharp, 5 seconds</div>
+
+    <div class="slbl">✅ PRODUCT 360 ROTATION — Runway Gen-4.5</div>
+    <div class="pbox amber">Smooth slow 360 degree camera orbit around product bottle, perfect circular path at eye level, consistent studio lighting maintained throughout rotation, specular highlight traveling across bottle surface as camera moves, product stays perfectly centered, background slightly blurred and rotating in opposite direction, commercial product video, ultra smooth motion, no jump cuts, 6 seconds</div>
+
+    <div class="slbl">✅ LIFESTYLE PRODUCT — Seedance 2.0 / Veo 3.1</div>
+    <div class="pbox purple">Slow cinematic push-in toward product on marble surface, water droplets on bottle catching light and trembling slightly, steam rising from hot liquid beside product, bokeh background depth shifting, gentle ambient particles drifting, warm golden studio light creating dynamic shadow movement, commercial atmosphere, 4 seconds</div>
+
+    <div class="slbl">✅ FOOD PRODUCT POUR — Veo 3.1 / Luma Ray</div>
+    <div class="pbox blue">Overhead slow-motion pour of dark coffee from vintage copper kettle into white ceramic cup, liquid splash physics perfectly realistic, steam rising immediately on contact, macro detail of liquid surface creating ripple patterns, warm morning light, food photography cinematic, ultra slow motion feel, 4 seconds</div>
+
+    <div class="tools-row">
+      <span class="tool-chip active">Kling 3.0</span>
+      <span class="tool-chip active">Runway Gen-4.5</span>
+      <span class="tool-chip active">Veo 3.1</span>
+      <span class="tool-chip active">Pika 2.5 (VFX)</span>
+      <span class="tool-chip">Seedance 2.0</span>
+      <span class="tool-chip">Luma Ray</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== KEYWORDS ===== -->
+<div id="keywords" class="sec">
+  <div class="card">
+    <div class="card-title">🔑 Master Keyword Library <span class="badge b-amber">ALWAYS REFERENCE THIS</span></div>
+
+    <div class="slbl">🌟 UNIVERSAL QUALITY STARTERS (put at beginning)</div>
+    <div class="kw-grid">
+      <span class="kw green">photorealistic</span><span class="kw green">hyperrealistic</span>
+      <span class="kw green">ultra detailed</span><span class="kw green">8K RAW photo</span>
+      <span class="kw green">masterpiece</span><span class="kw green">best quality</span>
+      <span class="kw green">professional photography</span><span class="kw green">commercial grade</span>
+    </div>
+
+    <div class="slbl">📸 CAMERA & LENS (adds extreme realism)</div>
+    <div class="kw-grid">
+      <span class="kw">Sony A7IV 85mm f/1.4</span><span class="kw">Canon EOS R5 100mm macro</span>
+      <span class="kw">Canon 100mm f/2.8 macro</span><span class="kw">Nikon Z9 50mm f/1.2</span>
+      <span class="kw">iPhone 15 Pro front camera</span><span class="kw">ARRI Alexa 35mm anamorphic</span>
+      <span class="kw">shallow depth of field</span><span class="kw">tilt-shift lens</span>
+      <span class="kw">anamorphic lens flare</span><span class="kw">f/1.4 bokeh</span>
+    </div>
+
+    <div class="slbl">💡 LIGHTING KEYWORDS (most impactful for realism)</div>
+    <div class="kw-grid">
+      <span class="kw amber">golden hour side lighting</span><span class="kw amber">single key light upper-left</span>
+      <span class="kw amber">soft diffused window light</span><span class="kw amber">dramatic rim lighting</span>
+      <span class="kw amber">volumetric god rays</span><span class="kw amber">subsurface scattering</span>
+      <span class="kw amber">strong specular highlight</span><span class="kw amber">catchlight in eyes</span>
+      <span class="kw amber">blue hour ambient</span><span class="kw amber">neon mixed lighting</span>
+    </div>
+
+    <div class="slbl">👤 SKIN REALISM KEYWORDS (for portrait/UGC)</div>
+    <div class="kw-grid">
+      <span class="kw red">natural skin texture</span><span class="kw red">visible pores</span>
+      <span class="kw red">peach fuzz</span><span class="kw red">subsurface scattering</span>
+      <span class="kw red">natural skin imperfections</span><span class="kw red">no retouching</span>
+      <span class="kw red">authentic skin</span><span class="kw red">slight asymmetry</span>
+      <span class="kw red">natural eye moisture</span><span class="kw red">lip line texture</span>
+    </div>
+
+    <div class="slbl">🎬 VIDEO MOTION KEYWORDS (camera movement)</div>
+    <div class="kw-grid">
+      <span class="kw">slow cinematic push-in</span><span class="kw">smooth dolly forward</span>
+      <span class="kw">gentle handheld drift</span><span class="kw">aerial drone descend</span>
+      <span class="kw">slow 360 orbit</span><span class="kw">rack focus pull</span>
+      <span class="kw">whip pan transition</span><span class="kw">parallax depth shift</span>
+      <span class="kw">no sudden cuts</span><span class="kw">smooth arc motion</span>
+    </div>
+
+    <div class="slbl">💫 VIDEO PHYSICS KEYWORDS (micro-realism)</div>
+    <div class="kw-grid">
+      <span class="kw green">natural eyelid blink</span><span class="kw green">chest rising with breath</span>
+      <span class="kw green">hair micro-movement</span><span class="kw green">fabric physics</span>
+      <span class="kw green">liquid splash dynamics</span><span class="kw green">steam rising</span>
+      <span class="kw green">bokeh particles drifting</span><span class="kw green">light flickering</span>
+      <span class="kw green">skin micro-movement</span><span class="kw green">water droplet trembling</span>
+    </div>
+
+    <div class="never">
+      <div class="never-title">🚫 NEVER USE THESE — Destroy realism instantly</div>
+      <div class="never-tags">
+        <span class="ntag">cartoon</span><span class="ntag">anime</span><span class="ntag">illustration</span>
+        <span class="ntag">painting</span><span class="ntag">CGI</span><span class="ntag">3D render</span>
+        <span class="ntag">digital art</span><span class="ntag">flawless skin</span>
+        <span class="ntag">perfect</span><span class="ntag">airbrushed</span>
+        <span class="ntag">plastic skin</span><span class="ntag">smooth face</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOOLS ===== -->
+<div id="tools" class="sec">
+  <div class="card">
+    <div class="card-title">🛠️ How to Use Each Tool <span class="badge b-green">TOOL-BY-TOOL GUIDE</span></div>
+    <p style="font-size:.72rem;color:var(--muted);margin-bottom:14px">Same prompt, different tools = different results. Here's exactly how to set up and what to adjust per tool.</p>
+
+    <!-- NANO BANANA -->
+    <div class="tool-guide">
+      <div class="tg-header">
+        <div><div class="tg-name" style="color:#f59e0b">🍌 Nano Banana Pro</div><div class="tg-type">IMAGE GENERATOR · higgsfield.ai / dreamina</div></div>
+        <span class="badge b-amber">CONVERSATIONAL</span>
+      </div>
+      <div class="tg-setting">Prompt style: <span>Natural conversational language. Like talking to a photographer.</span></div>
+      <div class="tg-setting">Best for: <span>UGC, selfie-style, product with labels, text in image</span></div>
+      <div class="tg-setting">Settings: <span>Ratio 9:16 for portrait/UGC · 1:1 for product · High detail ON</span></div>
+      <div class="slbl" style="margin-top:10px">HOW TO USE:</div>
+      <div class="step" style="margin-top:8px">
+        <div class="snum" style="background:rgba(245,158,11,0.15);color:var(--accent4)">1</div>
+        <div class="scont"><h3>Go to higgsfield.ai → Select Nano Banana Pro</h3><p>Or open Dreamina → select "Nano Banana Pro" from model dropdown</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(245,158,11,0.15);color:var(--accent4)">2</div>
+        <div class="scont"><h3>Type your prompt in natural language</h3><p>Nano Banana understands context well. No need for heavy technical terms — describe it like you're briefing a photographer.</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(245,158,11,0.15);color:var(--accent4)">3</div>
+        <div class="scont"><h3>Set aspect ratio BEFORE generating</h3><p>9:16 for Reels/TikTok. 1:1 for feed post. 16:9 for YouTube. This changes composition dramatically.</p></div>
+      </div>
+      <div class="pbox amber" style="margin-top:8px">EXAMPLE for Nano Banana (UGC):
+"A young Indonesian woman in her early 20s taking a selfie in the car. She's wearing a puffer jacket, has natural wavy hair slightly messy. The sunlight is coming through the windshield behind her making the background bright and slightly overexposed. Her skin looks real — you can see pores and slight imperfections. No filter, candid feel, 9:16 vertical."</div>
+    </div>
+
+    <!-- FLUX -->
+    <div class="tool-guide">
+      <div class="tg-header">
+        <div><div class="tg-name" style="color:#a78bfa">⚡ Flux.1 Dev / Flux.2 Pro</div><div class="tg-type">IMAGE GENERATOR · fal.ai / huggingface.co</div></div>
+        <span class="badge b-purple">TECHNICAL</span>
+      </div>
+      <div class="tg-setting">Prompt style: <span>Detailed + technical. Camera specs, lens, lighting direction. More = better.</span></div>
+      <div class="tg-setting">Best for: <span>Hyper-realism portrait, skin macro, cinematic environments</span></div>
+      <div class="tg-setting">Settings: <span>CFG 3.5–5.0 for realism · Steps 28–35 · Seed: save good ones!</span></div>
+      <div class="slbl" style="margin-top:10px">HOW TO USE (fal.ai):</div>
+      <div class="step" style="margin-top:8px">
+        <div class="snum" style="background:rgba(167,139,250,0.15);color:#a78bfa">1</div>
+        <div class="scont"><h3>Go to fal.ai → search "Flux.2 Pro"</h3><p>Free account gets limited credits. Top up $5 = 1,600 images at $0.003/image</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(167,139,250,0.15);color:#a78bfa">2</div>
+        <div class="scont"><h3>Paste technical prompt in the PROMPT field</h3><p>Include: camera name + lens mm + aperture + lighting direction + skin tags + quality tags at end</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(167,139,250,0.15);color:#a78bfa">3</div>
+        <div class="scont"><h3>Set Guidance Scale 3.5–5.0 for realism</h3><p>Lower = more creative. Higher = follows prompt strictly. For portrait realism use 4.0–5.0.</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(167,139,250,0.15);color:#a78bfa">4</div>
+        <div class="scont"><h3>Note the Seed number on good results</h3><p>Same seed + similar prompt = same character. This is how you maintain character consistency!</p></div>
+      </div>
+      <div class="pbox purple" style="margin-top:8px">EXAMPLE for Flux (AI Realism):
+"A 26 year old Indonesian woman, oval face, warm medium skin tone, natural skin texture with visible pores and subtle freckles, slight lip texture detail, wearing a white linen shirt, soft golden hour window light from left, catchlight in dark brown eyes, shot on Sony A7IV 85mm f/1.4, shallow depth of field, subsurface scattering, photorealistic, no retouching, no filter, 8K RAW photo"</div>
+    </div>
+
+    <!-- LEONARDO -->
+    <div class="tool-guide">
+      <div class="tg-header">
+        <div><div class="tg-name" style="color:#f97316">🦁 Leonardo AI</div><div class="tg-type">IMAGE GENERATOR · leonardo.ai · FREE 150/day</div></div>
+        <span class="badge b-amber">FREE POWERHOUSE</span>
+      </div>
+      <div class="tg-setting">Prompt style: <span>Start with "masterpiece, best quality" · Use Negative Prompt field!</span></div>
+      <div class="tg-setting">Best for: <span>Character consistency, fashion, product, daily practice</span></div>
+      <div class="tg-setting">Settings: <span>Phoenix model for portrait · AlbedoBase for product · Enable Alchemy · CFG 7</span></div>
+      <div class="slbl" style="margin-top:10px">HOW TO USE:</div>
+      <div class="step" style="margin-top:8px">
+        <div class="snum" style="background:rgba(249,115,22,0.15);color:#f97316">1</div>
+        <div class="scont"><h3>Select model FIRST before typing</h3><p>Portrait/UGC → Phoenix 1.0 · Product → AlbedoBase XL · Cinematic → Kino XL · Realism → Flux Dev (inside Leonardo)</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(249,115,22,0.15);color:#f97316">2</div>
+        <div class="scont"><h3>Fill NEGATIVE PROMPT — mandatory!</h3><p>"cartoon, anime, blurry, watermark, extra fingers, bad anatomy, plastic skin, airbrushed, low quality, ugly, deformed"</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(249,115,22,0.15);color:#f97316">3</div>
+        <div class="scont"><h3>Enable Alchemy + Generate 4 at once</h3><p>Alchemy improves quality. 4 images = pick the best. Set CFG to 7 for best balance.</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(249,115,22,0.15);color:#f97316">4</div>
+        <div class="scont"><h3>Upscale the winner image</h3><p>Click best image → Upscale (Smooth for portraits, Crisp for products) → Download → Use in Kling for video.</p></div>
+      </div>
+    </div>
+
+    <!-- KLING -->
+    <div class="tool-guide">
+      <div class="tg-header">
+        <div><div class="tg-name" style="color:#34d399">👑 Kling 3.0</div><div class="tg-type">VIDEO GENERATOR · klingai.com · FREE 66 credits/day</div></div>
+        <span class="badge b-green">BEST MOTION</span>
+      </div>
+      <div class="tg-setting">Prompt style: <span>Detailed motion description. One action at a time. Camera + physics + duration.</span></div>
+      <div class="tg-setting">Best for: <span>Human movement, portrait animation, product video, i2v</span></div>
+      <div class="tg-setting">Settings: <span>Creativity 0.4–0.5 for consistency · Duration 5s · Mode Standard (free)</span></div>
+      <div class="slbl" style="margin-top:10px">HOW TO USE (Image to Video):</div>
+      <div class="step" style="margin-top:8px">
+        <div class="snum" style="background:rgba(52,211,153,0.15);color:#34d399">1</div>
+        <div class="scont"><h3>Go to klingai.com → AI Videos → Image to Video</h3><p>Upload your best Flux/Leonardo/Nano Banana image here. Higher resolution = better video output.</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(52,211,153,0.15);color:#34d399">2</div>
+        <div class="scont"><h3>Paste motion prompt in the prompt field</h3><p>Describe ONLY what should MOVE. Camera direction first, then subject movement, then environmental details.</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(52,211,153,0.15);color:#34d399">3</div>
+        <div class="scont"><h3>Set Creativity to 0.4–0.5</h3><p>Lower creativity = stays closer to original image. If face is morphing, lower it more. Higher = more creative but face changes.</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(52,211,153,0.15);color:#34d399">4</div>
+        <div class="scont"><h3>Generate 2–3 variations, pick the best</h3><p>Kling results vary per generation. Always make 2–3 variations of the same prompt and pick the best one. Don't give up after 1 try!</p></div>
+      </div>
+      <div class="pbox green" style="margin-top:8px">EXAMPLE for Kling (Portrait Animation):
+"Slow cinematic push-in, subject turns head slightly left, single natural blink, golden window light flickering gently on cheekbone, fine hair strands lifting from soft breeze, chest rising with slow breath, bokeh background particles drifting, smooth dolly forward, hyper-realistic, 5 seconds, 9:16"</div>
+    </div>
+
+    <!-- SEEDANCE / DREAMINA -->
+    <div class="tool-guide">
+      <div class="tg-header">
+        <div><div class="tg-name" style="color:#60a5fa">🌱 Seedance 2.0 (Dreamina)</div><div class="tg-type">VIDEO GENERATOR · dreamina.com · capcut ecosystem</div></div>
+        <span class="badge b-blue">NATIVE AUDIO</span>
+      </div>
+      <div class="tg-setting">Prompt style: <span>Short + clear + action-focused. Max 3–4 actions. Natural language.</span></div>
+      <div class="tg-setting">Best for: <span>UGC video, talking avatar, lifestyle content, native audio video</span></div>
+      <div class="tg-setting">Settings: <span>Reference image for consistency · Duration 4–6s · Enable audio generation</span></div>
+      <div class="slbl" style="margin-top:10px">HOW TO USE:</div>
+      <div class="step" style="margin-top:8px">
+        <div class="snum" style="background:rgba(96,165,250,0.15);color:#60a5fa">1</div>
+        <div class="scont"><h3>Open dreamina.com → Video → Seedance 2.0</h3><p>Connect with your CapCut account. Free tier available with daily limit.</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(96,165,250,0.15);color:#60a5fa">2</div>
+        <div class="scont"><h3>Upload reference image (Seedream image works best)</h3><p>For consistent character, generate image in Dreamina Seedream first → use that as reference in Seedance video.</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(96,165,250,0.15);color:#60a5fa">3</div>
+        <div class="scont"><h3>Write SHORT prompt — max 40 words</h3><p>Dreamina gets confused by long prompts. Focus on: 1 camera move + 1–2 subject actions + mood.</p></div>
+      </div>
+      <div class="pbox blue" style="margin-top:8px">EXAMPLE for Seedance (UGC short):
+"Woman smiles and holds product toward camera, head naturally tilts, hair moves softly, warm indoor light, authentic casual feel, 4 seconds, 9:16"</div>
+    </div>
+
+    <!-- RUNWAY -->
+    <div class="tool-guide">
+      <div class="tg-header">
+        <div><div class="tg-name" style="color:#f43f5e">🎬 Runway Gen-4.5</div><div class="tg-type">VIDEO GENERATOR · runwayml.com · from $12/mo</div></div>
+        <span class="badge b-red">BEST CINEMATIC</span>
+      </div>
+      <div class="tg-setting">Prompt style: <span>Cinematic film language. Shot type + movement + atmosphere. Like a cinematographer's brief.</span></div>
+      <div class="tg-setting">Best for: <span>Cinematic scenes, camera control, product 360, VFX, professional output</span></div>
+      <div class="tg-setting">Settings: <span>Use Motion Brush to control WHERE movement happens · Duration 4–8s</span></div>
+      <div class="slbl" style="margin-top:10px">HOW TO USE (Motion Brush):</div>
+      <div class="step" style="margin-top:8px">
+        <div class="snum" style="background:rgba(244,63,94,0.15);color:#f43f5e">1</div>
+        <div class="scont"><h3>Upload image → Click "Motion Brush"</h3><p>This is Runway's secret weapon. Paint over areas you want to move vs stay still. Give you precise control.</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(244,63,94,0.15);color:#f43f5e">2</div>
+        <div class="scont"><h3>Paint: Hair = move. Background = blur. Face = stable.</h3><p>This prevents face from morphing while still getting natural movement in hair and environment.</p></div>
+      </div>
+      <div class="step">
+        <div class="snum" style="background:rgba(244,63,94,0.15);color:#f43f5e">3</div>
+        <div class="scont"><h3>Write cinematic prompt in the text field</h3><p>Use film language: "slow tracking shot", "shallow depth of field pull", "anamorphic lens", "cinematic color grade"</p></div>
+      </div>
+      <div class="pbox" style="margin-top:8px">EXAMPLE for Runway (Product Cinematic):
+"Slow cinematic orbit around product, anamorphic lens flare sweeping across frame, volumetric light rays, commercial grade product cinematography, film grain, teal and orange color grade, ultra smooth motion, 6 seconds"</div>
+    </div>
+
+    <!-- VEO -->
+    <div class="tool-guide">
+      <div class="tg-header">
+        <div><div class="tg-name" style="color:#a78bfa">🌐 Veo 3.1 (Google)</div><div class="tg-type">VIDEO GENERATOR · Google Workspace / Vertex AI</div></div>
+        <span class="badge b-purple">BEST QUALITY + AUDIO</span>
+      </div>
+      <div class="tg-setting">Prompt style: <span>Descriptive + scene-building. Veo understands context deeply. Include audio description!</span></div>
+      <div class="tg-setting">Best for: <span>Highest quality output, native audio, dialogue scenes, commercial final delivery</span></div>
+      <div class="tg-setting">Settings: <span>Include audio prompts for ambient sound · 4K standard tier</span></div>
+      <div class="pbox purple" style="margin-top:8px">EXAMPLE for Veo 3.1 (with audio):
+"A barista carefully pours steaming coffee into a white ceramic cup in a rainy Jakarta cafe, soft jazz playing quietly, rain tapping against window, steam rising slowly, warm amber lighting, cinematic shallow depth of field, 4K, 5 seconds"
+
+→ Veo 3.1 akan generate VIDEO + AUDIO (rain + jazz + steam sound) secara native!</div>
+      <div class="tip">💡 Veo 3.1 is the only tool that generates synchronized ambient audio + video together. Use this for final deliverable when client needs premium output.</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function show(id, el) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(t => t.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  el.classList.add('on');
+}
+</script>
+</body>
+</html>
